@@ -13,7 +13,7 @@
 - **Dependencies:** none outside the standard library (`json`, `urllib.request`, `pathlib`, `math`). Libraries are allowed this week, but a RAG framework would hide the ranking step the lab asks me to explain, and the work is small: one HTTP call and a loop.
 
 ### Asker (`ask.py`)
-- **What it does:** embeds the question (as `search_query: <question>`), scores every chunk in `index.json` by cosine similarity, takes the top 5, prints them with scores and sources, then sends the question and those 5 excerpts to a chat model. The system prompt says to answer only from the excerpts, list the source paths at the end, and reply exactly "I can't find that in the course documents." when they don't contain the answer. With `--no-retrieval` it sends the question with no excerpts, for the comparison run.
+- **What it does:** embeds the question (as `search_query: <question>`), scores every chunk in `index.json` by cosine similarity, takes the top 3, prints them with scores and sources, then sends the question and those 3 excerpts to a chat model. The system prompt says to answer only from the excerpts, list the source paths at the end, and reply exactly "I can't find that in the course documents." when they don't contain the answer. With `--no-retrieval` it sends the question with no excerpts, for the comparison run.
 - **Language:** Python 3.12+, for the same reasons as the indexer; it shares the embedding call.
 - **Model:** `nvidia/nemotron-3-ultra-550b-a55b:free` through OpenRouter. **Why:** in Week 3 it passed 5/5 and always answered, while `nvidia/nemotron-3.5-lightning:free` returned empty replies when it reasoned too long. Both are free; paid class models need credits I don't have.
 - **Interfaces:** `python3 ask.py "question"` and `python3 ask.py --no-retrieval "question"`. `python3 eval.py` runs `questions.json` both ways. Environment: `OPENROUTER_API_KEY`, `CHAT_BASE_URL`, `CHAT_MODEL`, plus the embedding variables above.
@@ -21,7 +21,7 @@
 
 ## Behavior
 1. The indexer reads only the listed folders of the course clone and prints page and chunk counts; no page is copied into this repository.
-2. Every answer is preceded by the 5 retrieved chunks, each with its score (higher is closer), source path, and heading.
+2. Every answer is preceded by the 3 retrieved chunks, each with its score (higher is closer), source path, and heading.
 3. An answer ends with `Sources:` and the file paths of the excerpts it used.
 4. A question the pages cannot answer gets exactly "I can't find that in the course documents."
 5. A question answered in part gets the part found plus a statement of what could not be found.
@@ -36,7 +36,7 @@
 - **A hallucinated answer:** cannot be detected in code beyond the eval's key-phrase check; the printed chunks let me see whether the answer came from them.
 
 ## Cost estimate
-Embedding is local: $0. About 24 pages, roughly 150 chunks. Each question sends about 5 chunks × 300 tokens plus the question, about 1,700 input tokens, and gets 100–500 output tokens. On the free chat model, $0 per question; a 10-call eval (5 questions × 2 modes) is about 17,000 input tokens, which at a typical paid price of $0.30 per million input tokens would be about half a cent.
+Embedding is local: $0. About 24 pages, roughly 150 chunks. Each question sends about 3 chunks × 300 tokens plus the question, about 1,100 input tokens, and gets 100–500 output tokens. On the free chat model, $0 per question; a 10-call eval (5 questions × 2 modes) is about 11,000 input tokens, which at a typical paid price of $0.30 per million input tokens would be about a third of a cent.
 
 ## Out of scope
 From the intent: a web page, chat history, pages outside the listed folders, automatic rebuilding of the index, and resolving pages that disagree. Also: a vector database (a JSON file and a loop are enough for ~150 chunks).
