@@ -4,14 +4,14 @@
      Graded: does it reflect how the team actually works? -->
 
 ## What this repository is
-One paragraph. Link to the current `spec.md`.
+Week 4 lab: answers questions about CPSC 415 from the course's Markdown pages with retrieval (local nomic-embed-text embeddings, a free OpenRouter chat model). Design: [spec.md](spec.md); plan: [plan.md](plan.md).
 
 ## Commands
 ```
-# build
-# test
-# run
-# lint
+ollama serve &                 # embeddings server, must be running
+python3 index.py               # build index.json from ../ai-integration-course
+python3 ask.py "question"      # needs OPENROUTER_API_KEY, CHAT_BASE_URL, CHAT_MODEL
+python3 eval.py                # five questions, with and without retrieval
 ```
 
 ## Conventions

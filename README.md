@@ -1,45 +1,64 @@
-# Artifact-chain template
+# Week 4: Ask the course
 
-Starting point for major project submissions in CPSC 415 (AI Integration, Trinity College). Click **Use this template** on GitHub to create your own repository from it. Do not fork.
+Answers questions about CPSC 415 from the course's own Markdown pages, prints the chunks it retrieved with their scores, lists the pages it used, and says "I can't find that in the course documents." when they don't have the answer. Chain: [intent](intent/ask-the-course.md) → [spec](spec.md) → [plan](plan.md). Results: [CHECKS.md](CHECKS.md).
 
-The course follows Anthropic's [AI-Native SDLC Playbook](https://claude.com/blog/the-ai-native-sdlc-playbook): every stage of the work leaves a short, version-controlled artifact. The agent writes most of the code. You decide what gets built, steer, verify, and explain every choice. These files are how you prove you understood what the agent built.
+## How to run
 
-## Early labs
+Python 3.12+, standard library only. Embeddings run locally in [Ollama](https://ollama.com); answers come from a free OpenRouter model.
 
-Week 1 uses the minimal repository described in the course handout. Later introductory labs complete only the stages assigned so far. This template describes the full chain for team projects and the final portfolio; it does not require unintroduced artifacts in Week 1. Project languages are chosen and justified, with one separate guided exercise in an unfamiliar language.
+```zsh
+# once
+brew install ollama
+ollama serve &                     # keep it running
+ollama pull nomic-embed-text
 
-## The chain
+# build the index from ../ai-integration-course (not committed; rebuild any time)
+python3 index.py
 
-| Stage | File | Written by | Approved by |
-|---|---|---|---|
-| Plan | `intent/<name>.md` | The agent, after interviewing you | You |
-| Design | `spec.md` | The agent, from the approved intent | You, against the intent |
-| Build | `plan.md`, then code on a branch | The agent | You, before any code |
-| Test | tests, lint, CI | The agent | You confirm the loop actually ran |
-| Deploy | a pull request reviewed against `REVIEW.md` | A separate reviewing agent | You merge |
-| Maintain | a new `intent/<name>.md` | Triggered by a bug, a ticket, or a model change | You triage |
-
-`CLAUDE.md` and `REVIEW.md` travel with the repo and are graded artifacts.
-
-## Rules that are graded
-
-- Intent and spec exist before code. Plan is approved before implementation. The commit history shows it.
-- One pull request per feature, from a branch, reviewed before merge. Do not commit to `main` directly after the first commit.
-- `spec.md` states the **language** and the **model** for each component and why.
-- `ANNOTATION.md` answers the four questions for the finished project.
-- No secrets in the repo. `.claude/settings.local.json` and `.env` are ignored; the `.example` file shows the shape.
-
-## Submitting
-
-Tag the commit you are submitting and put the repository URL plus the tag on Moodle:
-
-```
-git tag tp1-submitted
-git push origin tp1-submitted
+# ask
+read -s "OPENROUTER_API_KEY?Paste your OpenRouter key (hidden): "
+export OPENROUTER_API_KEY
+export CHAT_BASE_URL=https://openrouter.ai/api/v1
+export CHAT_MODEL="nvidia/nemotron-3-ultra-550b-a55b:free"
+python3 ask.py "When is the Week 3 lab due?"
+python3 ask.py --no-retrieval "When is the Week 3 lab due?"
+python3 eval.py                    # the five questions, with and without retrieval
 ```
 
-Tags the course uses: `intent-spec`, `tp1-submitted`, `tp2-submitted`, `portfolio-final`.
+Optional: `COURSE_DIR` (default `../ai-integration-course`), `EMBED_BASE_URL` (default `http://localhost:11434/v1`), `EMBED_MODEL` (default `nomic-embed-text`). `index.json` is in `.gitignore`: it is 1.9 MB of numbers and `python3 index.py` rebuilds it in seconds.
 
-## Running the agent
+## The five questions
 
-Copy `.claude/settings.local.json.example` to `.claude/settings.local.json` and fill in your OpenRouter key and model slugs, or use the `orclaude` launcher from the [course repository](https://github.com/kousen/ai-integration-course/tree/main/scripts).
+| # | Question | What it catches |
+|---|---|---|
+| 1 | When is the Week 2 chat client due? | A fact in one page: a due date |
+| 2 | Portfolio's share of the grade? | A fact in a table: a grade weight |
+| 3 | Which variable sets the model in the Week 2 lab? | A lab step |
+| 4 | What is due on Monday, September 28? | An answer spread across pages (assignment + certificate) |
+| 5 | Name of the teaching assistant? | Something the pages don't say; must be refused |
+
+## With and without retrieval
+
+**With retrieval: 5/5. Without: 1/5** (only the refusal question passed). With the excerpts the model answered every answerable question and cited the right page; without them it said "I can't find that" every time instead of guessing. Details and chunk scores are in `CHECKS.md`.
+
+## Stale page
+
+Asked which Xiaomi MiMo model the course uses as the fallback or second model, the program answered with both `mimo-v2.5` (from the unedited Week 1 setup page) and `mimo-v2.6-flash` (Week 3 lab), presenting both as current. The older chunk ranked second at 0.667. A fix: put each page's last-changed date from `git log` in its chunks and tell the model that the newest excerpt wins when they disagree.
+
+## Decisions and corrections
+
+- **Spec correction:** the draft retrieved the top 5 chunks; I changed it to the top 3 for shorter prompts and less noise. The eval still passed 5/5.
+- **Plan questions** I asked before approving, with answers and the resulting change, are in `plan.md` under "Questions asked before approval". The chunk-size answer led to merging sections under 200 characters.
+- **Local embeddings:** the course uses `openai/text-embedding-3-small`, which needs credits; the free OpenRouter embedding models were down (400 "DEGRADED", 504), so I used `nomic-embed-text` in Ollama, an option the setup guide names.
+
+## One line I can explain
+
+```python
+scored.sort(key=lambda pair: pair[0], reverse=True)
+```
+
+In `retrieve()` in `ask.py`: `scored` is a list of `(score, chunk)` pairs, where the score is the cosine similarity between the question's vector and the chunk's vector (`cosine()` in `rag.py`: the dot product divided by the two lengths, so 1.0 means pointing the same way). Sorting by `pair[0]` with `reverse=True` puts the most similar chunk first, and the next line keeps the top 3. Those are the chunks printed with their scores and sent to the model.
+
+## Harness
+
+Coding agent: Claude Code (Claude Opus 5.5) in VS Code, not `orclaude`. The agent ran all checks with my key.
