@@ -12,12 +12,14 @@ Me, as a student in the course: instead of searching the syllabus, assignment sh
 - Answers are written by a free OpenRouter chat model, with the key from `OPENROUTER_API_KEY`.
 - For every answer, the program prints the chunks it retrieved and their scores.
 - Citations are file paths listed at the end, for example `Sources: syllabus.md, weeks/03/lab.md`.
+- If the pages answer only part of a question, the program answers that part and says what it could not find.
 - Libraries are allowed if each one is named in the spec with its reason.
 
 ## Not in scope
 - A web page or chat history; one question per run.
 - Pages outside the folders listed above (including `weeks/04` and later).
-- Choosing between pages that disagree; the program reports what it retrieved.
+- Choosing between pages that disagree; the program reports what it retrieved. (Step 4 of the lab only asks for a described fix.)
+- Rebuilding the index automatically; it is rebuilt only when I run the indexer.
 
 ## Success looks like
 1. A question with a clear answer in one page (a due date, a grade weight) is answered correctly, with that page listed.
@@ -25,7 +27,6 @@ Me, as a student in the course: instead of searching the syllabus, assignment sh
 3. The retrieved chunks and their scores are printed, so I can see why it answered what it did.
 
 ## Open questions
-- Should the program refuse when only part of the answer is found, or answer the part it found?
-- Should the index be rebuilt automatically when a page changes, or only when I run the indexer?
+None. Resolved in review: a partial answer is given with what's missing stated; the index is rebuilt only by running the indexer.
 
-**Approved by:** <your name>, <date>
+**Approved by:** Abdel-Rhamane Sidally Touré, December 22, 2026
