@@ -1,0 +1,27 @@
+[
+  {
+    "question": "When is the Week 2 chat client assignment due?",
+    "expect": ["September 28"],
+    "purpose": "Clear answer in one place (assignments/week02-chat-client.md): a due date."
+  },
+  {
+    "question": "What percentage of the course grade is the Individual Portfolio worth?",
+    "expect": ["25%|25 %|25 percent"],
+    "purpose": "Clear answer in one place (the syllabus grading table): a grade weight."
+  },
+  {
+    "question": "In the Week 2 lab, which environment variable sets the model name for the chat client?",
+    "expect": ["CHAT_MODEL"],
+    "purpose": "Clear answer in one place (weeks/02/lab.md): a lab step."
+  },
+  {
+    "question": "What is due on Monday, September 28?",
+    "expect": ["AI Fluency", "Week 2|chat client"],
+    "purpose": "Spread across pages: the Week 2 submission (assignment sheet) and the AI Fluency certificate (weekly README / syllabus). Both must appear."
+  },
+  {
+    "question": "What is the name of the teaching assistant for CPSC 415?",
+    "expect": ["I can't find that in the course documents"],
+    "purpose": "Not in the pages at all (they name no TA); must get the can't-find reply."
+  }
+]
